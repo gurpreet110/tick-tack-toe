@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>🎮 Tic Tac Toe 🎮</h1>
+
+        <!-- Mode Selection Screen -->
+        <div id="menuScreen" class="menu-screen">
+
+            <button id="aiBtn" class="mode-btn ai-btn">
+                🤖 Play vs AI
+            </button>
+
+            <button id="friendBtn" class="mode-btn friend-btn">
+                👥 Play vs Friend
+            </button>
+
+        </div>
+
+        <!-- Player Names Input Screen -->
+        <div id="nameScreen" class="name-screen hidden">
+            <h2 id="nameScreenTitle">Enter Player Names</h2>
+            
+            <div class="name-inputs">
+                <div class="input-group">
+                    <label for="playerX">Player X (You) 🟦</label>
+                    <input 
+                        type="text" 
+                        id="playerX" 
+                        placeholder="Enter your name" 
+                        maxlength="15"
+                        class="name-input"
+                    >
+                </div>
+                
+                <div id="playerOGroup" class="input-group">
+                    <label for="playerO">Player O 🔴</label>
+                    <input 
+                        type="text" 
+                        id="playerO" 
+                        placeholder="Enter opponent name" 
+                        maxlength="15"
+                        class="name-input"
+                    >
+                </div>
+            </div>
+            
+            <button id="startGameBtn" class="start-game-btn">Start Game ▶️</button>
+        </div>
+
+        <!-- Game Status Screen -->
+        <div id="gameScreen" class="game-screen hidden">
+            <div class="players-display">
+                <div class="player-info player-x">
+                    <span id="playerXName">Player X</span>
+                    <span class="symbol">🟦</span>
+                </div>
+                <div class="vs-text">VS</div>
+                <div class="player-info player-o">
+                    <span id="playerOName">Player O</span>
+                    <span class="symbol">🔴</span>
+                </div>
+            </div>
+
+            <!-- Status -->
+            <div class="status">
+                Current Turn:
+                <span id="turn">X</span>
+            </div>
+
+            <!-- Game Board -->
+            <div class="board">
+                <button class="cell"></button>
+                <button class="cell"></button>
+                <button class="cell"></button>
+
+                <button class="cell"></button>
+                <button class="cell"></button>
+                <button class="cell"></button>
+
+                <button class="cell"></button>
+                <button class="cell"></button>
+                <button class="cell"></button>
+            </div>
+
+            <!-- Scoreboard -->
+            <div class="scoreboard">
+                <div class="score-item">
+                    <div id="scoreLabel1">X Wins</div>
+                    <span id="xScore">0</span>
+                </div>
+
+                <div class="score-item">
+                    Draws
+                    <span id="drawScore">0</span>
+                </div>
+
+                <div class="score-item">
+                    <div id="scoreLabel2">O Wins</div>
+                    <span id="oScore">0</span>
+                </div>
+            </div>
+
+            <!-- Restart Button -->
+            <button id="restartBtn" class="restart-btn">
+                New Game 🔄
+            </button>
+        </div>
+
+        <!-- Win Popup Modal -->
+        <div id="winModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header" id="modalHeader"></div>
+                <div class="modal-body">
+                    <div id="winnerInfo" class="winner-info"></div>
+                    <div id="loserInfo" class="loser-info"></div>
+                </div>
+                <div class="modal-footer">
+                    <button id="playAgainBtn" class="play-again-btn">Play Again ▶️</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
