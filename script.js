@@ -2,9 +2,12 @@
 let gameBoard = ['', '', '', '', '', '', '', '', ''];
 let currentPlayer = 'X';
 let gameMode = null; // 'ai' or 'friend'
+let gameDifficulty = 'hard'; // 'easy', 'medium', 'hard'
 let gameActive = false;
 let scores = { X: 0, O: 0, draw: 0 };
 let playerNames = { X: 'Player X', O: 'Player O' };
+let soundEnabled = true;
+let winningLine = null; // Store winning combination indices
 
 // DOM Elements
 const cells = document.querySelectorAll('.cell');
@@ -12,12 +15,18 @@ const turnDisplay = document.getElementById('turn');
 const menuScreen = document.getElementById('menuScreen');
 const gameScreen = document.getElementById('gameScreen');
 const nameScreen = document.getElementById('nameScreen');
+const difficultyScreen = document.getElementById('difficultyScreen');
 const aiBtn = document.getElementById('aiBtn');
 const friendBtn = document.getElementById('friendBtn');
 const restartBtn = document.getElementById('restartBtn');
 const xScoreDisplay = document.getElementById('xScore');
 const oScoreDisplay = document.getElementById('oScore');
 const drawScoreDisplay = document.getElementById('drawScore');
+
+// Difficulty Buttons
+const easyBtn = document.getElementById('easyBtn');
+const mediumBtn = document.getElementById('mediumBtn');
+const hardBtn = document.getElementById('hardBtn');
 
 // Player Names Elements
 const playerXInput = document.getElementById('playerX');
@@ -37,9 +46,18 @@ const winnerInfo = document.getElementById('winnerInfo');
 const loserInfo = document.getElementById('loserInfo');
 const playAgainBtn = document.getElementById('playAgainBtn');
 
+// Audio Elements
+const moveSound = document.getElementById('moveSound');
+const winSound = document.getElementById('winSound');
+const loseSound = document.getElementById('loseSound');
+const drawSound = document.getElementById('drawSound');
+
 // Initialize Event Listeners
 aiBtn.addEventListener('click', () => goToNameScreen('ai'));
 friendBtn.addEventListener('click', () => goToNameScreen('friend'));
+easyBtn.addEventListener('click', () => selectDifficulty('easy'));
+mediumBtn.addEventListener('click', () => selectDifficulty('medium'));
+hardBtn.addEventListener('click', () => selectDifficulty('hard'));
 startGameBtn.addEventListener('click', startGame);
 cells.forEach((cell, index) => cell.addEventListener('click', () => playerMove(index)));
 restartBtn.addEventListener('click', resetGame);
@@ -58,29 +76,56 @@ playerXInput.addEventListener('keypress', (e) => {
 function goToNameScreen(mode) {
     gameMode = mode;
     
-    // Reset inputs
-    playerXInput.value = '';
-    playerOInput.value = '';
-    
-    // Update name screen based on mode
     if (mode === 'ai') {
-        nameScreenTitle.textContent = 'What\'s your name?';
-        playerOGroup.style.display = 'none';
-        playerXInput.placeholder = 'Enter your name';
+        // Show difficulty screen for AI
+        menuScreen.classList.add('hidden');
+        difficultyScreen.classList.remove('hidden');
+        nameScreen.classList.add('hidden');
+        gameScreen.classList.add('hidden');
+        winModal.classList.add('hidden');
     } else {
+        // Direct to name screen for friend mode
+        resetNameInputs();
         nameScreenTitle.textContent = 'Enter Player Names';
         playerOGroup.style.display = 'flex';
         playerXInput.placeholder = 'Player X name';
         playerOInput.placeholder = 'Player O name';
+        
+        menuScreen.classList.add('hidden');
+        difficultyScreen.classList.add('hidden');
+        nameScreen.classList.remove('hidden');
+        gameScreen.classList.add('hidden');
+        winModal.classList.add('hidden');
+        
+        playerXInput.focus();
     }
+}
+
+// Select AI Difficulty
+function selectDifficulty(difficulty) {
+    gameDifficulty = difficulty;
     
-    // Show name screen
+    // Reset name inputs
+    resetNameInputs();
+    
+    // Update name screen for AI mode
+    nameScreenTitle.textContent = 'What\'s your name?';
+    playerOGroup.style.display = 'none';
+    playerXInput.placeholder = 'Enter your name';
+    
     menuScreen.classList.add('hidden');
+    difficultyScreen.classList.add('hidden');
     nameScreen.classList.remove('hidden');
     gameScreen.classList.add('hidden');
     winModal.classList.add('hidden');
     
     playerXInput.focus();
+}
+
+// Helper function to reset name inputs
+function resetNameInputs() {
+    playerXInput.value = '';
+    playerOInput.value = '';
 }
 
 // Start Game
@@ -93,6 +138,7 @@ function startGame() {
     gameActive = true;
     gameBoard = ['', '', '', '', '', '', '', '', ''];
     currentPlayer = 'X';
+    winningLine = null;
     
     // Update UI
     playerXDisplay.textContent = playerNames.X;
@@ -103,6 +149,9 @@ function startGame() {
     nameScreen.classList.add('hidden');
     gameScreen.classList.remove('hidden');
     menuScreen.classList.add('hidden');
+    
+    // Remove winning cell highlights
+    cells.forEach(cell => cell.classList.remove('winning-cell'));
     
     updateBoard();
     updateTurnDisplay();
@@ -115,6 +164,7 @@ function playerMove(index) {
     }
     
     gameBoard[index] = currentPlayer;
+    playSound('move');
     updateBoard();
     
     if (checkWinner()) {
@@ -122,6 +172,8 @@ function playerMove(index) {
         updateScores();
         gameActive = false;
         updateTurnDisplay();
+        playSound(currentPlayer === 'X' ? 'win' : 'lose');
+        highlightWinningLine();
         showWinModal(currentPlayer);
         return;
     }
@@ -131,6 +183,7 @@ function playerMove(index) {
         updateScores();
         gameActive = false;
         updateTurnDisplay();
+        playSound('draw');
         showDrawModal();
         return;
     }
@@ -148,10 +201,19 @@ function playerMove(index) {
 function aiMove() {
     if (!gameActive) return;
     
-    const bestMove = minimax(gameBoard, 'O').index;
+    let bestMove;
+    
+    if (gameDifficulty === 'easy') {
+        bestMove = getRandomMove();
+    } else if (gameDifficulty === 'medium') {
+        bestMove = getMediumMove();
+    } else {
+        bestMove = getHardMove();
+    }
     
     if (bestMove !== -1) {
         gameBoard[bestMove] = 'O';
+        playSound('move');
         updateBoard();
         
         if (checkWinner()) {
@@ -159,6 +221,8 @@ function aiMove() {
             updateScores();
             gameActive = false;
             updateTurnDisplay();
+            playSound('lose');
+            highlightWinningLine();
             showWinModal('O');
             return;
         }
@@ -168,6 +232,7 @@ function aiMove() {
             updateScores();
             gameActive = false;
             updateTurnDisplay();
+            playSound('draw');
             showDrawModal();
             return;
         }
@@ -175,6 +240,52 @@ function aiMove() {
         currentPlayer = 'X';
         updateTurnDisplay();
     }
+}
+
+// Easy Mode: Random Move
+function getRandomMove() {
+    const availableMoves = gameBoard
+        .map((cell, index) => cell === '' ? index : null)
+        .filter(val => val !== null);
+    
+    if (availableMoves.length === 0) return -1;
+    
+    return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+}
+
+// Medium Mode: Semi-Strategic (50% strategic, 50% random)
+function getMediumMove() {
+    const availableMoves = gameBoard
+        .map((cell, index) => cell === '' ? index : null)
+        .filter(val => val !== null);
+    
+    if (availableMoves.length === 0) return -1;
+    
+    // 50% chance for strategic play
+    if (Math.random() < 0.5) {
+        // Try to win
+        for (let move of availableMoves) {
+            const testBoard = [...gameBoard];
+            testBoard[move] = 'O';
+            if (getWinner(testBoard) === 'O') return move;
+        }
+        
+        // Block player from winning
+        for (let move of availableMoves) {
+            const testBoard = [...gameBoard];
+            testBoard[move] = 'X';
+            if (getWinner(testBoard) === 'X') return move;
+        }
+    }
+    
+    // Random move otherwise
+    return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+}
+
+// Hard Mode: Minimax Algorithm (Unbeatable)
+function getHardMove() {
+    const result = minimax(gameBoard, 'O');
+    return result.index;
 }
 
 // Minimax Algorithm with Alpha-Beta Pruning
@@ -236,7 +347,38 @@ function minimax(board, player, depth = 0, alpha = -Infinity, beta = Infinity) {
 
 // Check Winner
 function checkWinner() {
-    return getWinner(gameBoard) !== null;
+    return getWinnerWithLine(gameBoard) !== null;
+}
+
+function getWinnerWithLine(board) {
+    const result = checkWinningLine(board);
+    if (result) {
+        winningLine = result.line;
+        return result.winner;
+    }
+    return null;
+}
+
+function checkWinningLine(board) {
+    const winPatterns = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8],
+        [0, 4, 8],
+        [2, 4, 6]
+    ];
+    
+    for (let pattern of winPatterns) {
+        const [a, b, c] = pattern;
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+            return { winner: board[a], line: pattern };
+        }
+    }
+    
+    return null;
 }
 
 function getWinner(board) {
@@ -304,14 +446,20 @@ function updateScores() {
 // Reset Game
 function resetGame() {
     gameMode = null;
+    gameDifficulty = 'hard';
     gameActive = false;
     gameBoard = ['', '', '', '', '', '', '', '', ''];
     currentPlayer = 'X';
+    winningLine = null;
     
     menuScreen.classList.remove('hidden');
     gameScreen.classList.add('hidden');
     nameScreen.classList.add('hidden');
+    difficultyScreen.classList.add('hidden');
     winModal.classList.add('hidden');
+    
+    // Remove winning cell highlights
+    cells.forEach(cell => cell.classList.remove('winning-cell'));
     
     updateBoard();
     updateTurnDisplay();
@@ -364,9 +512,11 @@ function showDrawModal() {
 // Play Again - continues with same mode
 function playAgain() {
     gameMode = null;
+    gameDifficulty = 'hard';
     gameActive = false;
     gameBoard = ['', '', '', '', '', '', '', '', ''];
     currentPlayer = 'X';
+    winningLine = null;
     
     modalHeader.classList.remove('winner', 'draw');
     winnerInfo.innerHTML = '';
@@ -376,9 +526,58 @@ function playAgain() {
     menuScreen.classList.remove('hidden');
     gameScreen.classList.add('hidden');
     nameScreen.classList.add('hidden');
+    difficultyScreen.classList.add('hidden');
+    
+    // Remove winning cell highlights
+    cells.forEach(cell => cell.classList.remove('winning-cell'));
     
     updateBoard();
     updateTurnDisplay();
+}
+
+// Play Sound
+function playSound(soundType) {
+    if (!soundEnabled) return;
+    
+    try {
+        switch(soundType) {
+            case 'move':
+                moveSound.currentTime = 0;
+                moveSound.play().catch(() => {});
+                break;
+            case 'win':
+                winSound.currentTime = 0;
+                winSound.play().catch(() => {});
+                break;
+            case 'lose':
+                loseSound.currentTime = 0;
+                loseSound.play().catch(() => {});
+                break;
+            case 'draw':
+                drawSound.currentTime = 0;
+                drawSound.play().catch(() => {});
+                break;
+        }
+    } catch (e) {
+        // Silently fail if audio cannot play
+    }
+}
+
+// Highlight Winning Line
+function highlightWinningLine() {
+    if (!winningLine) return;
+    
+    winningLine.forEach(index => {
+        cells[index].classList.add('winning-cell');
+    });
+    
+    // Add celebration effect to the board
+    const board = document.querySelector('.board');
+    board.classList.add('celebration');
+    
+    setTimeout(() => {
+        board.classList.remove('celebration');
+    }, 600);
 }
 
 // Load Scores from Local Storage

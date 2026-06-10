@@ -26,6 +26,28 @@
 
         </div>
 
+        <!-- Difficulty Selection Screen -->
+        <div id="difficultyScreen" class="difficulty-screen hidden">
+            <h2>Select AI Difficulty</h2>
+            
+            <div class="difficulty-buttons">
+                <button id="easyBtn" class="difficulty-btn easy-btn">
+                    🟢 Easy
+                    <span class="difficulty-desc">Random Moves</span>
+                </button>
+                
+                <button id="mediumBtn" class="difficulty-btn medium-btn">
+                    🟡 Medium
+                    <span class="difficulty-desc">Smart Sometimes</span>
+                </button>
+                
+                <button id="hardBtn" class="difficulty-btn hard-btn">
+                    🔴 Hard
+                    <span class="difficulty-desc">Unbeatable</span>
+                </button>
+            </div>
+        </div>
+
         <!-- Player Names Input Screen -->
         <div id="nameScreen" class="name-screen hidden">
             <h2 id="nameScreenTitle">Enter Player Names</h2>
@@ -131,6 +153,23 @@
         </div>
 
     </div>
+
+    <!-- Audio Elements -->
+    <audio id="moveSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj==" type="audio/wav">
+    </audio>
+    
+    <audio id="winSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRmYGAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==" type="audio/wav">
+    </audio>
+    
+    <audio id="loseSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBg==" type="audio/wav">
+    </audio>
+    
+    <audio id="drawSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRmYGAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==" type="audio/wav">
+    </audio>
 
     <script src="script.js"></script>
 
